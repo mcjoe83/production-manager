@@ -145,16 +145,15 @@
     <script type="module">
         // Firebase SDK
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
         
         // Включение логирования для отладки
         setLogLevel('Debug');
-
-        // Глобальные переменные Firebase, предоставленные средой
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        
+        // Переменные, предоставляемые средой Canvas
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : null);
         const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
 
         // Инициализация Firebase
@@ -168,6 +167,8 @@
             console.error("Ошибка инициализации Firebase:", e);
         }
 
+        // Используем projectId из firebaseConfig для пути Firestore
+        const appId = firebaseConfig.projectId;
         let userId = null;
         let currentTask = null;
         let timerInterval = null;
@@ -552,13 +553,10 @@
             } else {
                 try {
                     console.log("Авторизация анонимного пользователя...");
-                    if (initialAuthToken) {
-                        await signInWithCustomToken(auth, initialAuthToken);
-                    } else {
-                        await signInAnonymously(auth);
-                    }
+                    await signInAnonymously(auth);
                 } catch (error) {
                     console.error("Ошибка анонимной авторизации:", error);
+                    showModal("Ошибка авторизации", `Не удалось авторизовать пользователя. ${error.message}`);
                     userIdDisplay.textContent = "Ошибка авторизации";
                 }
             }
