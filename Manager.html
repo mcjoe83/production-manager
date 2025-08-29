@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Менеджер по производству</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .main-container {
+            max-width: 900px;
+            margin: auto;
+            padding: 1.5rem;
+            background-color: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .text-shadow-custom {
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
+        }
+        .task-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .task-item:last-child {
+            border-bottom: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in-element {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="main-container">
+        <header class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800 text-shadow-custom">Менеджер по производству</h1>
+            <p class="mt-2 text-gray-500 text-sm md:text-base">Журнал учета времени и действий</p>
+            <div id="userIdDisplay" class="mt-2 text-xs text-gray-400">ID пользователя: Загрузка...</div>
+        </header>
+
+        <section class="mb-8">
+            <div class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <h2 class="text-2xl font-semibold text-gray-700 mb-4">Текущая задача</h2>
+                <div id="currentTaskDisplay" class="text-center p-4 rounded-xl bg-white border border-gray-200 shadow-sm hidden">
+                    <p id="currentTaskName" class="text-lg font-medium text-gray-800">Нет активных задач</p>
+                    <p id="currentTaskTimer" class="text-3xl font-bold text-indigo-600 mt-2">00:00:00</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="mb-8">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Начать новую задачу</h2>
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="w-full">
+                    <label for="taskDropdown" class="block text-sm font-medium text-gray-700 mb-1">Выбрать из списка</label>
+                    <div class="relative">
+                        <select id="taskDropdown" class="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200 appearance-none">
+                            <option value="">Загрузка...</option>
+                        </select>
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-gray-700">
+                           <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l-.707.707L15 6.707l-1.414-1.414-4.293 4.293-4.293-4.293L2.293 5.95l7 7 7-7z"/></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full">
+                    <label for="customTaskInput" class="block text-sm font-medium text-gray-700 mb-1">Или ввести вручную</label>
+                    <input type="text" id="customTaskInput" placeholder="Введите название задачи" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200">
+                </div>
+            </div>
+            <div class="mt-6 flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-4">
+                <button id="startButton" class="w-full md:w-auto flex-1 bg-indigo-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-indigo-700 transition duration-300">Начать задачу</button>
+                <button id="stopButton" class="w-full md:w-auto flex-1 bg-red-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-red-600 transition duration-300">Завершить</button>
+                <button id="editTasksButton" class="w-full md:w-auto flex-1 bg-gray-300 text-gray-800 font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-gray-400 transition duration-300">Редактировать задачи</button>
+            </div>
+        </section>
+
+        <hr class="my-8 border-gray-200">
+
+        <section class="mb-8">
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Журнал событий за сегодня</h2>
+            <div id="dailyLog" class="bg-gray-50 p-6 rounded-2xl border border-gray-200">
+                <ul id="taskList" class="task-list">
+                    <li class="text-center text-gray-500 py-4">Нет выполненных задач за сегодня.</li>
+                </ul>
+            </div>
+        </section>
+        
+        <hr class="my-8 border-gray-200">
+
+        <section>
+            <h2 class="text-2xl font-semibold text-gray-700 mb-4">Отчет</h2>
+            <div class="flex flex-col md:flex-row gap-4 mb-4">
+                <div class="w-full">
+                    <label for="startDate" class="block text-sm font-medium text-gray-700 mb-1">Начальная дата</label>
+                    <input type="date" id="startDate" class="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200">
+                </div>
+                <div class="w-full">
+                    <label for="endDate" class="block text-sm font-medium text-gray-700 mb-1">Конечная дата</label>
+                    <input type="date" id="endDate" class="w-full px-4 py-3 bg-white border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition duration-200">
+                </div>
+            </div>
+            <button id="generateReportButton" class="w-full bg-blue-500 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:bg-blue-600 transition duration-300">Создать отчет</button>
+            <div id="reportOutput" class="mt-4 p-4 bg-gray-100 rounded-xl border border-gray-200 whitespace-pre-wrap text-sm text-gray-800 hidden"></div>
+        </section>
+
+        <!-- Модальное окно для сообщений -->
+        <div id="modal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+            <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-sm">
+                <h3 id="modalTitle" class="text-lg font-bold mb-2"></h3>
+                <p id="modalMessage" class="text-sm text-gray-600 mb-4"></p>
+                <button id="modalCloseButton" class="w-full bg-indigo-600 text-white font-bold py-2 rounded-lg">Закрыть</button>
+            </div>
+        </div>
+
+        <!-- Модальное окно для редактирования задач -->
+        <div id="editTasksModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 flex items-center justify-center p-4 hidden z-50">
+            <div class="bg-white rounded-xl shadow-xl p-6 w-full max-w-md">
+                <h3 class="text-2xl font-bold mb-4 text-center">Редактировать задачи</h3>
+                <p class="text-sm text-gray-600 mb-4">Введите каждую задачу с новой строки.</p>
+                <textarea id="tasksTextarea" class="w-full h-48 p-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 transition duration-200"></textarea>
+                <div class="mt-4 flex justify-end space-x-4">
+                    <button id="saveTasksButton" class="bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg shadow-md hover:bg-indigo-700 transition duration-300">Сохранить</button>
+                    <button id="cancelEditButton" class="bg-gray-300 text-gray-800 font-bold py-2 px-6 rounded-lg shadow-md hover:bg-gray-400 transition duration-300">Отмена</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase SDK
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        
+        // Включение логирования для отладки
+        setLogLevel('Debug');
+
+        // Глобальные переменные Firebase, предоставленные средой
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Инициализация Firebase
+        let app, db, auth;
+        try {
+            app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            console.log("Firebase успешно инициализирован.");
+        } catch (e) {
+            console.error("Ошибка инициализации Firebase:", e);
+        }
+
+        let userId = null;
+        let currentTask = null;
+        let timerInterval = null;
+        let isSaving = false;
+
+        // Предварительно заданные задачи для выпадающего списка (дефолтные)
+        let predefinedTasks = [
+            "Встреча с командой",
+            "Кодинг",
+            "Отладка",
+            "Тестирование",
+            "Написание документации",
+            "Рецензирование кода",
+            "Планирование",
+            "Обеденный перерыв"
+        ];
+        
+        // Элементы UI
+        const taskDropdown = document.getElementById('taskDropdown');
+        const customTaskInput = document.getElementById('customTaskInput');
+        const startButton = document.getElementById('startButton');
+        const stopButton = document.getElementById('stopButton');
+        const currentTaskDisplay = document.getElementById('currentTaskDisplay');
+        const currentTaskName = document.getElementById('currentTaskName');
+        const currentTaskTimer = document.getElementById('currentTaskTimer');
+        const taskList = document.getElementById('taskList');
+        const startDateInput = document.getElementById('startDate');
+        const endDateInput = document.getElementById('endDate');
+        const generateReportButton = document.getElementById('generateReportButton');
+        const reportOutput = document.getElementById('reportOutput');
+        const userIdDisplay = document.getElementById('userIdDisplay');
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalCloseButton = document.getElementById('modalCloseButton');
+        const editTasksButton = document.getElementById('editTasksButton');
+        const editTasksModal = document.getElementById('editTasksModal');
+        const tasksTextarea = document.getElementById('tasksTextarea');
+        const saveTasksButton = document.getElementById('saveTasksButton');
+        const cancelEditButton = document.getElementById('cancelEditButton');
+
+        // Функция для отображения сообщений в модальном окне
+        function showModal(title, message) {
+            modalTitle.textContent = title;
+            modalMessage.textContent = message;
+            modal.classList.remove('hidden');
+        }
+
+        modalCloseButton.onclick = () => {
+            modal.classList.add('hidden');
+        };
+
+        // Обновление таймера
+        function updateTimer() {
+            const now = new Date();
+            const elapsed = now.getTime() - currentTask.startTime.getTime();
+            const seconds = Math.floor(elapsed / 1000);
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            const remainingSeconds = seconds % 60;
+            currentTaskTimer.textContent = 
+                `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+        }
+
+        // Запуск новой задачи
+        async function startNewTask() {
+            if (!userId) {
+                showModal("Ошибка авторизации", "Не удалось определить ID пользователя. Пожалуйста, попробуйте перезагрузить страницу.");
+                return;
+            }
+
+            // Проверка, что уже нет запущенной задачи
+            if (currentTask) {
+                showModal("Ошибка", "Сначала завершите текущую задачу.");
+                return;
+            }
+
+            const taskName = customTaskInput.value || taskDropdown.value;
+            if (!taskName || taskName === "Загрузка...") {
+                showModal("Ошибка", "Пожалуйста, выберите задачу из списка или введите свое название.");
+                return;
+            }
+
+            const startTime = new Date();
+            currentTask = {
+                name: taskName,
+                startTime: startTime
+            };
+
+            currentTaskName.textContent = taskName;
+            currentTaskDisplay.classList.remove('hidden');
+            startButton.disabled = true;
+            stopButton.disabled = false;
+            editTasksButton.disabled = true;
+
+            // Запускаем таймер
+            timerInterval = setInterval(updateTimer, 1000);
+            updateTimer();
+        }
+
+        // Завершение задачи
+        async function stopCurrentTask() {
+            if (!currentTask) {
+                showModal("Ошибка", "Нет активной задачи для завершения.");
+                return;
+            }
+
+            // Остановка таймера
+            clearInterval(timerInterval);
+            timerInterval = null;
+
+            const endTime = new Date();
+            const duration = endTime.getTime() - currentTask.startTime.getTime();
+
+            const newTask = {
+                taskName: currentTask.name,
+                startTime: currentTask.startTime.toISOString(),
+                endTime: endTime.toISOString(),
+                duration: duration,
+                date: new Date().toISOString().split('T')[0] // Формат YYYY-MM-DD
+            };
+            
+            // Сохранение задачи в Firestore
+            isSaving = true;
+            try {
+                const tasksCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/tasks`);
+                await addDoc(tasksCollectionRef, newTask);
+                console.log("Задача успешно сохранена в Firestore.");
+            } catch (e) {
+                console.error("Ошибка сохранения задачи:", e);
+                showModal("Ошибка сохранения", `Не удалось сохранить задачу: ${e.message}`);
+            } finally {
+                isSaving = false;
+            }
+            
+            // Сброс UI и состояния
+            currentTask = null;
+            currentTaskName.textContent = "Нет активных задач";
+            currentTaskTimer.textContent = "00:00:00";
+            currentTaskDisplay.classList.add('hidden');
+            startButton.disabled = false;
+            stopButton.disabled = true;
+            editTasksButton.disabled = false;
+            customTaskInput.value = '';
+            taskDropdown.value = '';
+        }
+
+        // Запуск/остановка по кнопкам
+        startButton.addEventListener('click', startNewTask);
+        stopButton.addEventListener('click', stopCurrentTask);
+
+        // Получение и отображение ежедневного журнала в реальном времени
+        async function setupDailyLogListener() {
+            if (!userId) return;
+
+            const today = new Date().toISOString().split('T')[0];
+            const tasksCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/tasks`);
+            const q = query(tasksCollectionRef, where("date", "==", today));
+            
+            onSnapshot(q, (snapshot) => {
+                let tasks = [];
+                snapshot.forEach(doc => {
+                    const task = doc.data();
+                    task.id = doc.id;
+                    tasks.push(task);
+                });
+
+                // Сортировка по времени начала
+                tasks.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+                
+                renderTasks(tasks);
+            }, (error) => {
+                console.error("Ошибка получения данных в реальном времени:", error);
+                showModal("Ошибка данных", `Не удалось загрузить журнал: ${error.message}`);
+            });
+        }
+        
+        // Функция для отрисовки задач в журнале
+        function renderTasks(tasks) {
+            taskList.innerHTML = '';
+            if (tasks.length === 0) {
+                taskList.innerHTML = '<li class="text-center text-gray-500 py-4">Нет выполненных задач за сегодня.</li>';
+                return;
+            }
+
+            tasks.forEach(task => {
+                const duration = Math.floor(task.duration / 1000);
+                const hours = Math.floor(duration / 3600);
+                const minutes = Math.floor((duration % 3600) / 60);
+                const seconds = duration % 60;
+
+                const durationString = `${hours}ч ${minutes}мин ${seconds}сек`;
+                const startTime = new Date(task.startTime).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                const endTime = new Date(task.endTime).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+
+                const li = document.createElement('li');
+                li.className = 'task-item fade-in-element';
+                li.innerHTML = `
+                    <div>
+                        <p class="font-medium text-gray-900">${task.taskName}</p>
+                        <p class="text-xs text-gray-500">${startTime} - ${endTime}</p>
+                    </div>
+                    <span class="text-sm text-gray-600">${durationString}</span>
+                `;
+                taskList.appendChild(li);
+            });
+        }
+        
+        // Генерация отчета
+        generateReportButton.addEventListener('click', async () => {
+            if (!userId) {
+                showModal("Ошибка авторизации", "Не удалось определить ID пользователя.");
+                return;
+            }
+
+            const startDate = startDateInput.value;
+            const endDate = endDateInput.value;
+            
+            if (!startDate || !endDate) {
+                showModal("Ошибка", "Пожалуйста, выберите начальную и конечную дату.");
+                return;
+            }
+
+            const startTimestamp = new Date(startDate).getTime();
+            // Установка конечной даты на конец дня
+            const adjustedEndDate = new Date(endDate);
+            adjustedEndDate.setHours(23, 59, 59, 999);
+            const endTimestamp = adjustedEndDate.getTime();
+
+            if (startTimestamp > endTimestamp) {
+                showModal("Ошибка", "Начальная дата не может быть позже конечной.");
+                return;
+            }
+
+            try {
+                const tasksCollectionRef = collection(db, `artifacts/${appId}/users/${userId}/tasks`);
+                const q = query(tasksCollectionRef);
+                const querySnapshot = await getDocs(q);
+
+                let reportTasks = [];
+                querySnapshot.forEach(doc => {
+                    const task = doc.data();
+                    const taskDate = new Date(task.date).getTime();
+                    if (taskDate >= startTimestamp && taskDate <= endTimestamp) {
+                        reportTasks.push(task);
+                    }
+                });
+
+                // Сортировка по дате и времени начала
+                reportTasks.sort((a, b) => new Date(a.startTime).getTime() - new Date(b.startTime).getTime());
+                
+                renderReport(reportTasks);
+            } catch (e) {
+                console.error("Ошибка генерации отчета:", e);
+                showModal("Ошибка отчета", `Не удалось сгенерировать отчет: ${e.message}`);
+            }
+        });
+        
+        // Отрисовка отчета
+        function renderReport(tasks) {
+            reportOutput.innerHTML = '';
+            if (tasks.length === 0) {
+                reportOutput.textContent = "Нет данных за указанный период.";
+                reportOutput.classList.remove('hidden');
+                return;
+            }
+
+            let reportText = "";
+            let totalDuration = 0;
+            const tasksByDate = tasks.reduce((acc, task) => {
+                const date = task.date;
+                if (!acc[date]) {
+                    acc[date] = [];
+                }
+                acc[date].push(task);
+                return acc;
+            }, {});
+
+            for (const date in tasksByDate) {
+                reportText += `\n== ${date} ==\n`;
+                let dailyDuration = 0;
+                tasksByDate[date].forEach(task => {
+                    const duration = Math.floor(task.duration / 1000);
+                    const hours = Math.floor(duration / 3600);
+                    const minutes = Math.floor((duration % 3600) / 60);
+                    const seconds = duration % 60;
+                    const durationString = `${hours}ч ${minutes}мин ${seconds}сек`;
+                    const startTime = new Date(task.startTime).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+                    
+                    reportText += `  - ${task.taskName} (${startTime}, длительность: ${durationString})\n`;
+                    dailyDuration += duration;
+                });
+                const dailyHours = Math.floor(dailyDuration / 3600);
+                const dailyMinutes = Math.floor((dailyDuration % 3600) / 60);
+                reportText += `Итого за день: ${dailyHours}ч ${dailyMinutes}мин\n`;
+                totalDuration += dailyDuration;
+            }
+            
+            const totalHours = Math.floor(totalDuration / 3600);
+            const totalMinutes = Math.floor((totalDuration % 3600) / 60);
+            reportText += `\n-- Итого за весь период: ${totalHours}ч ${totalMinutes}мин --\n`;
+
+            reportOutput.textContent = reportText;
+            reportOutput.classList.remove('hidden');
+        }
+
+        // Заполнение выпадающего списка задач
+        function populateTaskDropdown() {
+            taskDropdown.innerHTML = '';
+            taskDropdown.innerHTML = '<option value="">Выберите стандартную задачу</option>';
+            predefinedTasks.forEach(task => {
+                const option = document.createElement('option');
+                option.value = task;
+                option.textContent = task;
+                taskDropdown.appendChild(option);
+            });
+        }
+
+        // Обработчики для модального окна редактирования задач
+        editTasksButton.addEventListener('click', () => {
+            tasksTextarea.value = predefinedTasks.join('\n');
+            editTasksModal.classList.remove('hidden');
+        });
+
+        cancelEditButton.addEventListener('click', () => {
+            editTasksModal.classList.add('hidden');
+        });
+
+        saveTasksButton.addEventListener('click', async () => {
+            if (!userId) {
+                showModal("Ошибка авторизации", "Не удалось определить ID пользователя.");
+                return;
+            }
+            
+            const newTasks = tasksTextarea.value.split('\n').map(task => task.trim()).filter(task => task.length > 0);
+            predefinedTasks = newTasks;
+            
+            try {
+                const tasksDocRef = doc(db, `artifacts/${appId}/users/${userId}/predefined_tasks/userTasks`);
+                await setDoc(tasksDocRef, { tasks: newTasks });
+                console.log("Список задач успешно обновлен в Firestore.");
+                populateTaskDropdown();
+                editTasksModal.classList.add('hidden');
+            } catch (e) {
+                console.error("Ошибка сохранения списка задач:", e);
+                showModal("Ошибка сохранения", `Не удалось сохранить список задач: ${e.message}`);
+            }
+        });
+
+        // Загрузка списка задач из Firestore при инициализации
+        async function loadPredefinedTasks() {
+            if (!userId) return;
+
+            const tasksDocRef = doc(db, `artifacts/${appId}/users/${userId}/predefined_tasks/userTasks`);
+            try {
+                const docSnap = await getDoc(tasksDocRef);
+                if (docSnap.exists() && docSnap.data().tasks) {
+                    predefinedTasks = docSnap.data().tasks;
+                    console.log("Список задач загружен из Firestore.");
+                } else {
+                    console.log("Пользовательский список задач не найден, используется список по умолчанию.");
+                    // Сохраняем список по умолчанию в базу данных для последующего редактирования
+                    await setDoc(tasksDocRef, { tasks: predefinedTasks });
+                }
+            } catch (e) {
+                console.error("Ошибка загрузки списка задач:", e);
+                showModal("Ошибка загрузки", "Не удалось загрузить список задач. Пожалуйста, проверьте ваше интернет-соединение и попробуйте перезагрузить страницу.");
+                // Продолжаем использовать список по умолчанию в случае ошибки
+            } finally {
+                populateTaskDropdown();
+            }
+        }
+
+        // Авторизация пользователя при загрузке страницы
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                userIdDisplay.textContent = `ID пользователя: ${userId}`;
+                console.log("Пользователь успешно авторизован:", userId);
+                await loadPredefinedTasks();
+                await setupDailyLogListener();
+            } else {
+                try {
+                    console.log("Авторизация анонимного пользователя...");
+                    if (initialAuthToken) {
+                        await signInWithCustomToken(auth, initialAuthToken);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (error) {
+                    console.error("Ошибка анонимной авторизации:", error);
+                    userIdDisplay.textContent = "Ошибка авторизации";
+                }
+            }
+        });
+        
+        // Отключение кнопки "Завершить" по умолчанию
+        stopButton.disabled = true;
+
+    </script>
+</body>
+</html>
